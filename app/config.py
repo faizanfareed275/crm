@@ -5,7 +5,7 @@ from datetime import timedelta
 class BaseConfig:
     SECRET_KEY = os.environ.get("SESSION_SECRET", "dev-secret-change-in-production")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL", "").replace("postgres://", "postgresql://", 1)
+    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL", "").replace("postgresql://neondb_owner:npg_5rAGZtxQYvd8@ep-young-cell-apeo4iii-pooler.c-7.us-east-1.aws.neon.tech/CRM?sslmode=require&channel_binding=require", 1)
     WTF_CSRF_ENABLED = True
     WTF_CSRF_TIME_LIMIT = 3600
     PERMANENT_SESSION_LIFETIME = timedelta(hours=8)
@@ -17,8 +17,8 @@ class BaseConfig:
     MAIL_SERVER = os.environ.get("MAIL_SERVER", "smtp.gmail.com")
     MAIL_PORT = int(os.environ.get("MAIL_PORT", 587))
     MAIL_USE_TLS = os.environ.get("MAIL_USE_TLS", "true").lower() == "true"
-    MAIL_USERNAME = os.environ.get("MAIL_USERNAME", "")
-    MAIL_PASSWORD = os.environ.get("MAIL_PASSWORD", "")
+    MAIL_USERNAME = os.environ.get("MAIL_USERNAME", "aptech.clifton09@gmail.com")
+    MAIL_PASSWORD = os.environ.get("MAIL_PASSWORD", "aptechclf123")
     MAIL_DEFAULT_SENDER = os.environ.get("MAIL_DEFAULT_SENDER", "noreply@crm.app")
 
     RATELIMIT_DEFAULT = "200 per day;50 per hour"
