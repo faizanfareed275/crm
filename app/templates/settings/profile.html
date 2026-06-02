@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-xl-6">
+    <div class="card">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <h5 class="mb-0"><i class="bi bi-person-circle me-2 text-primary"></i>My Profile</h5>
+        <a href="{{ url_for('settings.index') }}" class="btn btn-light btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+      </div>
+      <div class="card-body p-4">
+        <div class="text-center mb-4">
+          <div class="user-avatar mx-auto mb-2" style="width:64px;height:64px;font-size:1.5rem;">
+            {{ current_user.first_name[0] }}{{ current_user.last_name[0] }}
+          </div>
+          <div class="fw-bold">{{ current_user.full_name }}</div>
+          <div class="text-muted small">{{ current_user.email }}</div>
+          <span class="badge text-bg-secondary mt-1">{{ current_user.role.value.replace('_',' ').title() }}</span>
+        </div>
+        <form method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">First Name</label>
+              <input type="text" name="first_name" value="{{ current_user.first_name }}" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Last Name</label>
+              <input type="text" name="last_name" value="{{ current_user.last_name }}" class="form-control" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Email</label>
+              <input type="email" value="{{ current_user.email }}" class="form-control" disabled>
+              <div class="form-text">Email cannot be changed.</div>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Phone</label>
+              <input type="text" name="phone" value="{{ current_user.phone or '' }}" class="form-control" placeholder="+1 555 000 0000">
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary px-4">Save Changes</button>
+            <a href="{{ url_for('settings.index') }}" class="btn btn-light">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

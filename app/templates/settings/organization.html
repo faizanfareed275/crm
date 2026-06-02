@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-xl-7">
+    <div class="card">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <h5 class="mb-0"><i class="bi bi-building-gear me-2 text-primary"></i>Organization Settings</h5>
+        <a href="{{ url_for('settings.index') }}" class="btn btn-light btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+      </div>
+      <div class="card-body p-4">
+        {% if org %}
+        <form method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Organization Name</label>
+              <input type="text" name="name" value="{{ org.name }}" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              <input type="email" name="email" value="{{ org.email or '' }}" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Phone</label>
+              <input type="text" name="phone" value="{{ org.phone or '' }}" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Industry</label>
+              <input type="text" name="industry" value="{{ org.industry or '' }}" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Website</label>
+              <input type="text" name="website" value="{{ org.website or '' }}" class="form-control">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Address</label>
+              <textarea name="address" class="form-control" rows="2">{{ org.address or '' }}</textarea>
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary px-4">Save</button>
+            <a href="{{ url_for('settings.index') }}" class="btn btn-light">Cancel</a>
+          </div>
+        </form>
+        {% else %}
+        <div class="text-muted text-center py-4">No organization associated with your account.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

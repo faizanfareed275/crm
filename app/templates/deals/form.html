@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-xl-8">
+    <div class="card">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <h5 class="mb-0"><i class="bi bi-briefcase me-2 text-primary"></i>{{ action }} Deal</h5>
+        <a href="{{ url_for('deals.index') }}" class="btn btn-light btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+      </div>
+      <div class="card-body p-4">
+        <form method="POST" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-12">
+              {{ form.title.label(class="form-label") }}
+              {{ form.title(class="form-control" + (" is-invalid" if form.title.errors else "")) }}
+              {% for e in form.title.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">{{ form.customer_id.label(class="form-label") }}{{ form.customer_id(class="form-select") }}</div>
+            <div class="col-md-6">{{ form.assigned_to_id.label(class="form-label") }}{{ form.assigned_to_id(class="form-select") }}</div>
+            <div class="col-md-4">{{ form.stage.label(class="form-label") }}{{ form.stage(class="form-select") }}</div>
+            <div class="col-md-4">{{ form.value.label(class="form-label") }}{{ form.value(class="form-control", placeholder="0.00") }}</div>
+            <div class="col-md-4">{{ form.probability.label(class="form-label") }}{{ form.probability(class="form-control", placeholder="0-100") }}</div>
+            <div class="col-md-6">{{ form.expected_close_date.label(class="form-label") }}{{ form.expected_close_date(class="form-control") }}</div>
+            <div class="col-12">{{ form.description.label(class="form-label") }}{{ form.description(class="form-control", rows=3) }}</div>
+          </div>
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary px-4">{{ action }} Deal</button>
+            <a href="{{ url_for('deals.index') }}" class="btn btn-light">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

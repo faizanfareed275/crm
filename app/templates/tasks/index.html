@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card mb-3">
+  <div class="card-body py-3">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-3"><input type="text" name="q" value="{{ search }}" class="form-control" placeholder="Search tasks..."></div>
+      <div class="col-md-2">
+        <select name="status" class="form-select">
+          <option value="">All Statuses</option>
+          {% for val, label in statuses %}<option value="{{ val }}" {% if status_filter==val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="priority" class="form-select">
+          <option value="">All Priorities</option>
+          {% for val, label in priorities %}<option value="{{ val }}" {% if priority_filter==val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="assigned_to" class="form-select">
+          <option value="">All Agents</option>
+          {% for agent in agents %}<option value="{{ agent.id }}" {% if assigned_filter==agent.id %}selected{% endif %}>{{ agent.full_name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-search me-1"></i>Filter</button>
+        <a href="{{ url_for('tasks.index') }}" class="btn btn-light">Reset</a>
+        <a href="{{ url_for('tasks.create') }}" class="btn btn-success"><i class="bi bi-plus-lg"></i></a>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header">
+    <h6 class="mb-0 fw-semibold">Tasks <span class="badge text-bg-secondary ms-1">{{ pagination.total }}</span></h6>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Title</th><th>Priority</th><th>Status</th><th>Assigned To</th><th>Due Date</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% set priority_colors = {'low':'success','medium':'info','high':'warning','urgent':'danger'} %}
+          {% set status_colors = {'pending':'secondary','in_progress':'primary','completed':'success','cancelled':'light'} %}
+          {% for task in pagination.items %}
+          <tr class="{% if task.is_overdue %}table-danger{% endif %}">
+            <td>
+              <div class="fw-medium small">{{ task.title }}</div>
+              {% if task.description %}<div class="text-muted" style="font-size:0.75rem;">{{ task.description[:60] }}{% if task.description|length > 60 %}…{% endif %}</div>{% endif %}
+            </td>
+            <td><span class="badge text-bg-{{ priority_colors.get(task.priority.value,'secondary') }}">{{ task.priority.value.title() }}</span></td>
+            <td><span class="badge text-bg-{{ status_colors.get(task.status.value,'secondary') }}">{{ task.status.value.replace('_',' ').title() }}</span></td>
+            <td class="small">{{ task.assigned_to.full_name if task.assigned_to else '—' }}</td>
+            <td class="small {% if task.is_overdue %}text-danger fw-medium{% else %}text-muted{% endif %}">
+              {% if task.due_date %}
+                {% if task.is_overdue %}<i class="bi bi-exclamation-triangle me-1"></i>{% endif %}
+                {{ task.due_date.strftime('%b %d, %Y %H:%M') }}
+              {% else %}—{% endif %}
+            </td>
+            <td>
+              {% if task.status.value not in ('completed','cancelled') %}
+              <form method="POST" action="{{ url_for('tasks.complete', task_id=task.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-success me-1" title="Mark Complete"><i class="bi bi-check-lg"></i></button>
+              </form>
+              {% endif %}
+              <a href="{{ url_for('tasks.edit', task_id=task.id) }}" class="btn btn-sm btn-light me-1"><i class="bi bi-pencil"></i></a>
+              <form method="POST" action="{{ url_for('tasks.delete', task_id=task.id) }}" class="d-inline" onsubmit="return confirm('Delete task?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-5">
+            <i class="bi bi-check2-all fs-3 d-block mb-2"></i>No tasks found.
+            <a href="{{ url_for('tasks.create') }}" class="btn btn-primary btn-sm mt-2">Add Task</a>
+          </td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% if pagination.pages > 1 %}
+  <div class="card-footer"><nav><ul class="pagination pagination-sm mb-0 justify-content-center">
+    <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}"><a class="page-link" href="{{ url_for('tasks.index', page=pagination.prev_num) }}">Prev</a></li>
+    {% for p in pagination.iter_pages(left_edge=1,right_edge=1,left_current=2,right_current=2) %}
+      {% if p %}<li class="page-item {% if p==pagination.page %}active{% endif %}"><a class="page-link" href="{{ url_for('tasks.index', page=p) }}">{{ p }}</a></li>
+      {% else %}<li class="page-item disabled"><span class="page-link">…</span></li>{% endif %}
+    {% endfor %}
+    <li class="page-item {% if not pagination.has_next %}disabled{% endif %}"><a class="page-link" href="{{ url_for('tasks.index', page=pagination.next_num) }}">Next</a></li>
+  </ul></nav></div>
+  {% endif %}
+</div>
+{% endblock %}

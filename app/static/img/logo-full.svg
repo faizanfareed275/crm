@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="44" viewBox="0 0 180 44" fill="none">
+  <defs>
+    <linearGradient id="bgG" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="textG" x1="50" y1="0" x2="180" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+  </defs>
+  <rect width="44" height="44" rx="11" fill="url(#bgG)"/>
+  <rect width="44" height="22" rx="11" fill="white" opacity="0.1"/>
+  <path d="M25.5 5.5L13 23.5H21.5L18.5 38.5L31 20.5H22.5L25.5 5.5Z" fill="white" opacity="0.95"/>
+  <circle cx="33" cy="10" r="1.5" fill="white" opacity="0.6"/>
+  <text x="54" y="18" font-family="Inter, -apple-system, sans-serif" font-size="15" font-weight="700" fill="url(#textG)" letter-spacing="-0.3">Nexus</text>
+  <text x="54" y="18" font-family="Inter, -apple-system, sans-serif" font-size="15" font-weight="700" fill="#3b82f6" letter-spacing="-0.3">
+    <tspan x="93" y="18">CRM</tspan>
+  </text>
+  <text x="54" y="32" font-family="Inter, -apple-system, sans-serif" font-size="10" font-weight="400" fill="#64748b" letter-spacing="0.5">SALES INTELLIGENCE</text>
+</svg>

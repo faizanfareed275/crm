@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card mb-3">
+  <div class="card-body py-3">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-5"><input type="text" name="q" value="{{ search }}" class="form-control" placeholder="Search users..."></div>
+      <div class="col-md-3">
+        <select name="role" class="form-select">
+          <option value="">All Roles</option>
+          {% for val, label in roles %}<option value="{{ val }}" {% if role_filter==val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-search me-1"></i>Filter</button>
+        <a href="{{ url_for('users.index') }}" class="btn btn-light">Reset</a>
+        <a href="{{ url_for('users.create') }}" class="btn btn-success"><i class="bi bi-plus-lg me-1"></i>New</a>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header">
+    <h6 class="mb-0 fw-semibold">Users <span class="badge text-bg-secondary ms-1">{{ pagination.total }}</span></h6>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last Login</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for user in pagination.items %}
+          <tr>
+            <td><div class="d-flex align-items-center gap-2">
+              <div class="user-avatar" style="width:32px;height:32px;font-size:0.75rem;">{{ user.first_name[0] }}{{ user.last_name[0] }}</div>
+              <span class="fw-medium small">{{ user.full_name }}</span>
+            </div></td>
+            <td class="small text-muted">{{ user.email }}</td>
+            <td><span class="badge text-bg-secondary">{{ user.role.value.replace('_',' ').title() }}</span></td>
+            <td>{% if user.is_active %}<span class="badge-status" style="background:#dcfce7;color:#166534;">Active</span>
+              {% else %}<span class="badge-status" style="background:#fee2e2;color:#991b1b;">Inactive</span>{% endif %}</td>
+            <td class="small text-muted">{{ user.last_login.strftime('%b %d, %Y') if user.last_login else 'Never' }}</td>
+            <td>
+              <a href="{{ url_for('users.edit', user_id=user.id) }}" class="btn btn-sm btn-light me-1"><i class="bi bi-pencil"></i></a>
+              {% if user.id != current_user.id %}
+              <form method="POST" action="{{ url_for('users.toggle', user_id=user.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-{{ 'warning' if user.is_active else 'success' }}" title="{{ 'Deactivate' if user.is_active else 'Activate' }}">
+                  <i class="bi bi-{{ 'pause' if user.is_active else 'play' }}"></i>
+                </button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-5">No users found. <a href="{{ url_for('users.create') }}">Create one</a></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% if pagination.pages > 1 %}
+  <div class="card-footer"><nav><ul class="pagination pagination-sm mb-0 justify-content-center">
+    <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}"><a class="page-link" href="{{ url_for('users.index', page=pagination.prev_num) }}">Prev</a></li>
+    {% for p in pagination.iter_pages(left_edge=1,right_edge=1,left_current=2,right_current=2) %}
+      {% if p %}<li class="page-item {% if p==pagination.page %}active{% endif %}"><a class="page-link" href="{{ url_for('users.index', page=p) }}">{{ p }}</a></li>
+      {% else %}<li class="page-item disabled"><span class="page-link">…</span></li>{% endif %}
+    {% endfor %}
+    <li class="page-item {% if not pagination.has_next %}disabled{% endif %}"><a class="page-link" href="{{ url_for('users.index', page=pagination.next_num) }}">Next</a></li>
+  </ul></nav></div>
+  {% endif %}
+</div>
+{% endblock %}

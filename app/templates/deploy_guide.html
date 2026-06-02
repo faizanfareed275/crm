@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Vercel Deployment Guide — NexusCRM</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root { --blue:#2563eb; --dark:#0f172a; --slate:#64748b; }
+    *{box-sizing:border-box;}
+    body{font-family:'Inter',sans-serif;background:#f8fafc;color:#1e293b;}
+    .hero{background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 60%,#1d4ed8 100%);padding:4rem 0 3rem;color:white;}
+    .logo-box{width:56px;height:56px;background:var(--blue);border-radius:14px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:1rem;}
+    .step-badge{width:36px;height:36px;border-radius:50%;background:var(--blue);color:white;font-weight:700;font-size:0.95rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .step-card{background:white;border:1px solid #e2e8f0;border-radius:14px;padding:1.75rem;margin-bottom:1.25rem;transition:box-shadow 0.15s;}
+    .step-card:hover{box-shadow:0 4px 20px rgba(37,99,235,0.1);}
+    .code-block{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:1.1rem 1.4rem;font-family:'Courier New',monospace;font-size:0.875rem;line-height:1.7;position:relative;overflow-x:auto;}
+    .code-block .comment{color:#64748b;}
+    .code-block .key{color:#93c5fd;}
+    .code-block .val{color:#86efac;}
+    .code-block .cmd{color:#fde68a;}
+    .copy-btn{position:absolute;top:0.75rem;right:0.75rem;background:#1e293b;border:1px solid #334155;color:#94a3b8;font-size:0.7rem;padding:0.25rem 0.6rem;border-radius:6px;cursor:pointer;}
+    .copy-btn:hover{background:#334155;color:white;}
+    .env-table{width:100%;font-size:0.85rem;}
+    .env-table th{background:#f1f5f9;font-weight:600;color:#475569;padding:0.6rem 1rem;font-size:0.75rem;text-transform:uppercase;}
+    .env-table td{padding:0.65rem 1rem;border-bottom:1px solid #f1f5f9;vertical-align:top;}
+    .env-table .req{color:#dc2626;font-weight:600;font-size:0.7rem;}
+    .env-table .opt{color:#059669;font-weight:600;font-size:0.7rem;}
+    .section-title{font-size:1.5rem;font-weight:700;color:#0f172a;margin-bottom:0.25rem;}
+    .section-sub{color:#64748b;font-size:0.925rem;margin-bottom:1.75rem;}
+    .pill{display:inline-block;padding:0.25em 0.75em;border-radius:20px;font-size:0.72rem;font-weight:600;}
+    .pill-blue{background:#dbeafe;color:#1d4ed8;}
+    .pill-green{background:#dcfce7;color:#15803d;}
+    .pill-yellow{background:#fef3c7;color:#92400e;}
+    .pill-red{background:#fee2e2;color:#dc2626;}
+    .tip-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:1rem 1.25rem;font-size:0.875rem;color:#1e40af;}
+    .warn-box{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:1rem 1.25rem;font-size:0.875rem;color:#92400e;}
+    .provider-card{border:2px solid #e2e8f0;border-radius:12px;padding:1.25rem;text-align:center;cursor:pointer;transition:all 0.15s;text-decoration:none;color:inherit;}
+    .provider-card:hover{border-color:var(--blue);color:var(--blue);box-shadow:0 4px 14px rgba(37,99,235,0.12);}
+    .provider-card .icon{font-size:2rem;margin-bottom:0.5rem;}
+    .check-list li{padding:0.35rem 0;font-size:0.925rem;}
+    .check-list li::before{content:"✓";color:#16a34a;font-weight:700;margin-right:0.6rem;}
+    .toc-link{color:#2563eb;text-decoration:none;font-size:0.875rem;display:block;padding:0.3rem 0;}
+    .toc-link:hover{text-decoration:underline;}
+    @media print{.step-card{page-break-inside:avoid;}}
+  </style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="container" style="max-width:860px;">
+    <div class="logo-box">
+      <img src="/static/img/logo.svg" width="32" height="32" alt="NexusCRM Logo"/>
+    </div>
+    <div class="pill pill-blue mb-2">Deployment Guide</div>
+    <h1 class="fw-800 mb-2" style="font-size:2.4rem;letter-spacing:-0.5px;">NexusCRM on Vercel</h1>
+    <p class="mb-0 text-white-50" style="font-size:1.05rem;max-width:580px;">
+      Complete step-by-step guide to deploy your CRM to production in under 15 minutes.
+    </p>
+    <div class="d-flex gap-2 mt-3 flex-wrap">
+      <span class="pill" style="background:rgba(255,255,255,0.15);color:white;"><i class="bi bi-clock me-1"></i>~15 min</span>
+      <span class="pill" style="background:rgba(255,255,255,0.15);color:white;"><i class="bi bi-currency-dollar me-1"></i>Free tier available</span>
+      <span class="pill" style="background:rgba(255,255,255,0.15);color:white;"><i class="bi bi-database me-1"></i>PostgreSQL required</span>
+    </div>
+  </div>
+</div>
+
+<div class="container py-5" style="max-width:860px;">
+
+  <!-- Table of Contents -->
+  <div class="step-card mb-4">
+    <h6 class="fw-700 mb-3 text-uppercase" style="font-size:0.7rem;letter-spacing:0.1em;color:#64748b;">Table of Contents</h6>
+    <div class="row g-2">
+      <div class="col-md-6">
+        <a href="#prereq" class="toc-link"><i class="bi bi-1-circle me-2 text-primary"></i>Prerequisites</a>
+        <a href="#db" class="toc-link"><i class="bi bi-2-circle me-2 text-primary"></i>Setup Free PostgreSQL Database</a>
+        <a href="#github" class="toc-link"><i class="bi bi-3-circle me-2 text-primary"></i>Push Code to GitHub</a>
+      </div>
+      <div class="col-md-6">
+        <a href="#vercel" class="toc-link"><i class="bi bi-4-circle me-2 text-primary"></i>Deploy on Vercel</a>
+        <a href="#envvars" class="toc-link"><i class="bi bi-5-circle me-2 text-primary"></i>Set Environment Variables</a>
+        <a href="#migrate" class="toc-link"><i class="bi bi-6-circle me-2 text-primary"></i>Initialize Database</a>
+        <a href="#done" class="toc-link"><i class="bi bi-7-circle me-2 text-primary"></i>Final Checks</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 1: Prerequisites -->
+  <div id="prereq">
+    <h2 class="section-title"><span class="step-badge me-3">1</span>Prerequisites</h2>
+    <p class="section-sub ps-5">Make sure these accounts and tools are ready before starting.</p>
+
+    <div class="step-card">
+      <h6 class="fw-700 mb-3">Required Accounts <span class="pill pill-red ms-2">Must have</span></h6>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <a href="https://github.com/signup" target="_blank" class="provider-card d-block">
+            <div class="icon"><i class="bi bi-github"></i></div>
+            <div class="fw-600">GitHub</div>
+            <div style="font-size:0.75rem;color:#64748b;">Free account</div>
+          </a>
+        </div>
+        <div class="col-md-4">
+          <a href="https://vercel.com/signup" target="_blank" class="provider-card d-block">
+            <div class="icon" style="color:#000;">▲</div>
+            <div class="fw-600">Vercel</div>
+            <div style="font-size:0.75rem;color:#64748b;">Free Hobby plan</div>
+          </a>
+        </div>
+        <div class="col-md-4">
+          <a href="https://neon.tech" target="_blank" class="provider-card d-block">
+            <div class="icon">🐘</div>
+            <div class="fw-600">Neon.tech</div>
+            <div style="font-size:0.75rem;color:#64748b;">Free PostgreSQL</div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <h6 class="fw-700 mb-3">Install on your computer <span class="pill pill-yellow ms-2">Recommended</span></h6>
+      <ul class="check-list ps-0 list-unstyled">
+        <li>Git — <a href="https://git-scm.com/downloads" target="_blank">git-scm.com/downloads</a></li>
+        <li>Python 3.11+ — <a href="https://python.org/downloads" target="_blank">python.org/downloads</a></li>
+        <li>Vercel CLI — install with <code>npm install -g vercel</code> (optional but helpful)</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- STEP 2: Database -->
+  <div id="db" class="mt-5">
+    <h2 class="section-title"><span class="step-badge me-3">2</span>Setup Free PostgreSQL (Neon.tech)</h2>
+    <p class="section-sub ps-5">Vercel apps need a cloud database. Neon gives you a free PostgreSQL database.</p>
+
+    <div class="step-card">
+      <div class="d-flex gap-3 align-items-start mb-3">
+        <div class="step-badge" style="background:#f1f5f9;color:#64748b;width:26px;height:26px;font-size:0.8rem;">a</div>
+        <div>
+          <div class="fw-600 mb-1">Create Neon account</div>
+          <p class="text-muted mb-0" style="font-size:0.875rem;">Go to <a href="https://neon.tech" target="_blank">neon.tech</a> → Sign up free → Create new project → name it <strong>nexuscrm</strong></p>
+        </div>
+      </div>
+      <div class="d-flex gap-3 align-items-start mb-3">
+        <div class="step-badge" style="background:#f1f5f9;color:#64748b;width:26px;height:26px;font-size:0.8rem;">b</div>
+        <div>
+          <div class="fw-600 mb-1">Copy the Connection String</div>
+          <p class="text-muted mb-1" style="font-size:0.875rem;">In the Neon dashboard, click <strong>Connection Details</strong> → copy the <strong>Connection string</strong>. It looks like:</p>
+          <div class="code-block">
+            <span class="val">postgresql://username:password@ep-xxx.us-east-1.aws.neon.tech/neondb?sslmode=require</span>
+          </div>
+          <p class="text-muted mt-2 mb-0" style="font-size:0.8rem;"><i class="bi bi-info-circle me-1"></i>Save this — you'll need it as <code>DATABASE_URL</code></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip-box">
+      <i class="bi bi-lightbulb-fill me-2"></i>
+      <strong>Alternative free databases:</strong> Supabase (<a href="https://supabase.com" target="_blank">supabase.com</a>), Railway (<a href="https://railway.app" target="_blank">railway.app</a>), or ElephantSQL (<a href="https://elephantsql.com" target="_blank">elephantsql.com</a>) also work perfectly.
+    </div>
+  </div>
+
+  <!-- STEP 3: GitHub -->
+  <div id="github" class="mt-5">
+    <h2 class="section-title"><span class="step-badge me-3">3</span>Push Code to GitHub</h2>
+    <p class="section-sub ps-5">Vercel deploys directly from a GitHub repository.</p>
+
+    <div class="step-card">
+      <h6 class="fw-600 mb-3">On your computer, run these commands:</h6>
+
+      <p class="text-muted mb-2" style="font-size:0.875rem;"><strong>Step 3a:</strong> Download the CRM code from Replit (click the 3-dot menu → Download as ZIP) and extract it. Then open terminal in the <code>artifacts/crm</code> folder.</p>
+
+      <div class="code-block mb-3" style="position:relative;">
+        <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.innerText)">Copy</button>
+        <pre class="mb-0" style="color:inherit;background:none;padding:0;"><span class="comment"># Initialize git repository</span>
+<span class="cmd">git init</span>
+<span class="cmd">git add .</span>
+<span class="cmd">git commit -m "Initial NexusCRM deployment"</span></pre>
+      </div>
+
+      <p class="text-muted mb-2" style="font-size:0.875rem;"><strong>Step 3b:</strong> Create a new GitHub repository at <a href="https://github.com/new" target="_blank">github.com/new</a> (name: <code>nexuscrm</code>, set to Private).</p>
+
+      <div class="code-block mb-3">
+        <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.innerText)">Copy</button>
+        <pre class="mb-0" style="color:inherit;background:none;padding:0;"><span class="comment"># Replace YOUR_USERNAME with your GitHub username</span>
+<span class="cmd">git remote add origin https://github.com/YOUR_USERNAME/nexuscrm.git</span>
+<span class="cmd">git branch -M main</span>
+<span class="cmd">git push -u origin main</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: Vercel Deploy -->
+  <div id="vercel" class="mt-5">
+    <h2 class="section-title"><span class="step-badge me-3">4</span>Deploy on Vercel</h2>
+    <p class="section-sub ps-5">Connect your GitHub repo to Vercel for automatic deployments.</p>
+
+    <div class="step-card">
+      <div class="d-flex gap-3 align-items-start mb-4">
+        <div class="step-badge" style="background:#f1f5f9;color:#64748b;width:26px;height:26px;font-size:0.8rem;">a</div>
+        <div>
+          <div class="fw-600 mb-1">Go to Vercel Dashboard</div>
+          <p class="mb-0 text-muted" style="font-size:0.875rem;">Visit <a href="https://vercel.com/new" target="_blank">vercel.com/new</a> and click <strong>"Add New Project"</strong></p>
+        </div>
+      </div>
+      <div class="d-flex gap-3 align-items-start mb-4">
+        <div class="step-badge" style="background:#f1f5f9;color:#64748b;width:26px;height:26px;font-size:0.8rem;">b</div>
+        <div>
+          <div class="fw-600 mb-1">Import GitHub Repository</div>
+          <p class="mb-0 text-muted" style="font-size:0.875rem;">Connect your GitHub account → find <strong>nexuscrm</strong> repo → click <strong>"Import"</strong></p>
+        </div>
+      </div>
+      <div class="d-flex gap-3 align-items-start mb-4">
+        <div class="step-badge" style="background:#f1f5f9;color:#64748b;width:26px;height:26px;font-size:0.8rem;">c</div>
+        <div>
+          <div class="fw-600 mb-1">Configure Project Settings</div>
+          <p class="text-muted mb-2" style="font-size:0.875rem;">In the "Configure Project" screen, set these options:</p>
+          <div class="code-block">
+            <span class="key">Framework Preset:</span> <span class="val">Other</span><br/>
+            <span class="key">Root Directory:</span> <span class="val">./  (leave as-is)</span><br/>
+            <span class="key">Build Command:</span> <span class="val">pip install -r requirements.txt</span><br/>
+            <span class="key">Output Directory:</span> <span class="val">(leave empty)</span>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex gap-3 align-items-start">
+        <div class="step-badge" style="background:#f1f5f9;color:#64748b;width:26px;height:26px;font-size:0.8rem;">d</div>
+        <div>
+          <div class="fw-600 mb-1">Add Environment Variables (before deploying)</div>
+          <p class="mb-0 text-muted" style="font-size:0.875rem;">Scroll down to <strong>"Environment Variables"</strong> section — add all variables from Step 5 below before clicking Deploy.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5: Environment Variables -->
+  <div id="envvars" class="mt-5">
+    <h2 class="section-title"><span class="step-badge me-3">5</span>Environment Variables</h2>
+    <p class="section-sub ps-5">Add these in Vercel → Project Settings → Environment Variables.</p>
+
+    <div class="step-card p-0 overflow-hidden">
+      <table class="env-table">
+        <thead>
+          <tr>
+            <th>Variable Name</th>
+            <th>Value / Example</th>
+            <th>Required?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>DATABASE_URL</code></td>
+            <td style="word-break:break-all;font-size:0.8rem;"><code>postgresql://user:pass@host/db?sslmode=require</code><br/><span style="color:#64748b;font-size:0.75rem;">Paste your Neon connection string here</span></td>
+            <td><span class="req">REQUIRED</span></td>
+          </tr>
+          <tr>
+            <td><code>SESSION_SECRET</code></td>
+            <td><code>any-long-random-string-here</code><br/><span style="color:#64748b;font-size:0.75rem;">Min 32 chars, keep it secret!</span></td>
+            <td><span class="req">REQUIRED</span></td>
+          </tr>
+          <tr>
+            <td><code>FLASK_ENV</code></td>
+            <td><code>production</code></td>
+            <td><span class="req">REQUIRED</span></td>
+          </tr>
+          <tr>
+            <td><code>MAIL_SERVER</code></td>
+            <td><code>smtp.gmail.com</code></td>
+            <td><span class="opt">OPTIONAL</span></td>
+          </tr>
+          <tr>
+            <td><code>MAIL_USERNAME</code></td>
+            <td><code>your@gmail.com</code></td>
+            <td><span class="opt">OPTIONAL</span></td>
+          </tr>
+          <tr>
+            <td><code>MAIL_PASSWORD</code></td>
+            <td><code>your-app-password</code></td>
+            <td><span class="opt">OPTIONAL</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip-box mt-3">
+      <i class="bi bi-key-fill me-2"></i>
+      <strong>Generate a strong SESSION_SECRET:</strong> Run this in Python:
+      <div class="code-block mt-2"><span class="cmd">python -c "import secrets; print(secrets.token_hex(32))"</span></div>
+    </div>
+  </div>
+
+  <!-- STEP 6: Database Migration -->
+  <div id="migrate" class="mt-5">
+    <h2 class="section-title"><span class="step-badge me-3">6</span>Initialize the Database</h2>
+    <p class="section-sub ps-5">Create the tables and (optionally) seed demo data on your production database.</p>
+
+    <div class="step-card">
+      <h6 class="fw-600 mb-3">Run from your computer (one time only):</h6>
+
+      <div class="code-block mb-3">
+        <button class="copy-btn" onclick="navigator.clipboard.writeText('pip install -r requirements.txt')">Copy</button>
+        <pre class="mb-0" style="color:inherit;background:none;padding:0;"><span class="comment"># Install dependencies locally first</span>
+<span class="cmd">pip install -r requirements.txt</span></pre>
+      </div>
+
+      <div class="code-block mb-3">
+        <button class="copy-btn" onclick="navigator.clipboard.writeText('set DATABASE_URL=YOUR_NEON_CONNECTION_STRING\nset SESSION_SECRET=your-secret\nset FLASK_ENV=production\npython -c \"from app import create_app; from app.extensions import db; app=create_app(\'production\'); app.app_context().push(); db.create_all(); print(\'Done!\')\"')">Copy</button>
+        <pre class="mb-0" style="color:inherit;background:none;padding:0;"><span class="comment"># Windows (Command Prompt)</span>
+<span class="cmd">set DATABASE_URL=YOUR_NEON_CONNECTION_STRING</span>
+<span class="cmd">set SESSION_SECRET=your-secret-here</span>
+<span class="cmd">set FLASK_ENV=production</span>
+<span class="cmd">python -c "from app import create_app; from app.extensions import db; app=create_app('production'); app.app_context().push(); db.create_all(); print('Tables created!')"</span></pre>
+      </div>
+
+      <div class="code-block mb-3">
+        <pre class="mb-0" style="color:inherit;background:none;padding:0;"><span class="comment"># Mac / Linux (Terminal)</span>
+<span class="cmd">export DATABASE_URL="YOUR_NEON_CONNECTION_STRING"</span>
+<span class="cmd">export SESSION_SECRET="your-secret-here"</span>
+<span class="cmd">export FLASK_ENV=production</span>
+<span class="cmd">python -c "from app import create_app; from app.extensions import db; app=create_app('production'); app.app_context().push(); db.create_all(); print('Tables created!')"</span></pre>
+      </div>
+
+      <div class="d-flex gap-3 align-items-start">
+        <div>
+          <div class="fw-600 mb-1">Seed demo data (optional)</div>
+          <div class="code-block">
+            <pre class="mb-0" style="color:inherit;background:none;padding:0;"><span class="cmd">flask seed-db</span></pre>
+          </div>
+          <p class="text-muted mt-2 mb-0" style="font-size:0.8rem;">This creates the 4 demo accounts: admin@nexuscrm.com, alice@acme.com, bob@acme.com, carol@acme.com</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="warn-box mt-3">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      <strong>Important:</strong> Run db.create_all() BEFORE clicking Deploy on Vercel, or your first visit will fail with a database error.
+    </div>
+  </div>
+
+  <!-- STEP 7: Final Deploy -->
+  <div id="done" class="mt-5">
+    <h2 class="section-title"><span class="step-badge me-3">7</span>Deploy &amp; Go Live!</h2>
+    <p class="section-sub ps-5">Click deploy and your CRM will be live in ~60 seconds.</p>
+
+    <div class="step-card">
+      <ul class="check-list list-unstyled ps-0 mb-0">
+        <li>Go back to Vercel → click <strong>"Deploy"</strong> button</li>
+        <li>Wait for the build to complete (~1 minute)</li>
+        <li>Vercel gives you a URL like <code>nexuscrm-xxx.vercel.app</code></li>
+        <li>Open the URL → you should see the NexusCRM login page</li>
+        <li>Log in with <code>admin@nexuscrm.com</code> / <code>Admin@1234</code></li>
+        <li>Change the default password in Settings → Password</li>
+        <li>(Optional) Add a custom domain in Vercel → Domains</li>
+      </ul>
+    </div>
+
+    <div class="step-card" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border-color:#bfdbfe;">
+      <h6 class="fw-700 mb-3"><i class="bi bi-lightning-charge-fill text-primary me-2"></i>Quick Deploy with Vercel CLI</h6>
+      <p class="text-muted mb-2" style="font-size:0.875rem;">If you have Vercel CLI installed, you can deploy directly from your terminal:</p>
+      <div class="code-block">
+        <pre class="mb-0" style="color:inherit;background:none;padding:0;"><span class="comment"># Install Vercel CLI (one time)</span>
+<span class="cmd">npm install -g vercel</span>
+
+<span class="comment"># Login to Vercel</span>
+<span class="cmd">vercel login</span>
+
+<span class="comment"># Deploy from the artifacts/crm folder</span>
+<span class="cmd">vercel --prod</span>
+
+<span class="comment"># Follow prompts - it will ask about project settings</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Troubleshooting -->
+  <div class="mt-5">
+    <h2 class="section-title"><i class="bi bi-tools me-3 text-primary"></i>Troubleshooting</h2>
+    <p class="section-sub ps-5">Common issues and their solutions.</p>
+
+    <div class="step-card">
+      <div class="mb-4">
+        <div class="fw-600 text-danger mb-1">❌ "OperationalError: could not connect to server"</div>
+        <p class="mb-0 text-muted" style="font-size:0.875rem;">Your <code>DATABASE_URL</code> is wrong or missing. Check the value in Vercel → Settings → Environment Variables. Make sure it starts with <code>postgresql://</code> not <code>postgres://</code>.</p>
+      </div>
+      <div class="mb-4">
+        <div class="fw-600 text-danger mb-1">❌ "relation does not exist" (table error)</div>
+        <p class="mb-0 text-muted" style="font-size:0.875rem;">You haven't run <code>db.create_all()</code> yet. Follow Step 6 above to create the database tables.</p>
+      </div>
+      <div class="mb-4">
+        <div class="fw-600 text-danger mb-1">❌ 500 Internal Server Error on first visit</div>
+        <p class="mb-0 text-muted" style="font-size:0.875rem;">Check Vercel logs: go to your project → Deployments → click the latest deployment → Functions tab → check error messages.</p>
+      </div>
+      <div class="mb-4">
+        <div class="fw-600 text-danger mb-1">❌ Login redirect loop</div>
+        <p class="mb-0 text-muted" style="font-size:0.875rem;">Your <code>SESSION_SECRET</code> might be missing or empty. Add it in Vercel environment variables and redeploy.</p>
+      </div>
+      <div>
+        <div class="fw-600 text-danger mb-1">❌ Static files (CSS/JS) not loading</div>
+        <p class="mb-0 text-muted" style="font-size:0.875rem;">The <code>vercel.json</code> routes all traffic through Flask which serves static files. If this fails, check that <code>api/index.py</code> exists and the <code>vercel.json</code> is at the project root.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Card -->
+  <div class="mt-5 p-4 rounded-4 text-center" style="background:linear-gradient(135deg,#0f172a,#1e3a5f);color:white;">
+    <img src="/static/img/logo.svg" width="48" height="48" alt="Logo" class="mb-3"/>
+    <h4 class="fw-700 mb-2">You're all set! 🎉</h4>
+    <p class="mb-3 text-white-50">Your NexusCRM is now live and ready to use on Vercel.</p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+      <span class="pill" style="background:rgba(255,255,255,0.15);color:white;"><i class="bi bi-people-fill me-1"></i>Multi-tenant</span>
+      <span class="pill" style="background:rgba(255,255,255,0.15);color:white;"><i class="bi bi-shield-check me-1"></i>4-role RBAC</span>
+      <span class="pill" style="background:rgba(255,255,255,0.15);color:white;"><i class="bi bi-graph-up me-1"></i>Reports &amp; Analytics</span>
+      <span class="pill" style="background:rgba(255,255,255,0.15);color:white;"><i class="bi bi-file-earmark-arrow-down me-1"></i>CSV/Excel/PDF Export</span>
+    </div>
+  </div>
+
+  <div class="text-center mt-4 pb-5">
+    <a href="/" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-2"></i>Back to NexusCRM</a>
+    <button onclick="window.print()" class="btn btn-light ms-2"><i class="bi bi-printer me-2"></i>Print Guide</button>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    btn.textContent = 'Copied!';
+    btn.style.color = '#4ade80';
+    setTimeout(() => { btn.textContent = 'Copy'; btn.style.color = ''; }, 2000);
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card mb-4">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <h5 class="mb-0 fw-bold">{{ org.name }}</h5>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('organizations.edit', org_id=org.id) }}" class="btn btn-primary btn-sm"><i class="bi bi-pencil me-1"></i>Edit</a>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6"><div class="small text-muted mb-1">Email</div><div>{{ org.email or '—' }}</div></div>
+          <div class="col-md-6"><div class="small text-muted mb-1">Phone</div><div>{{ org.phone or '—' }}</div></div>
+          <div class="col-md-6"><div class="small text-muted mb-1">Industry</div><div>{{ org.industry or '—' }}</div></div>
+          <div class="col-md-6"><div class="small text-muted mb-1">Website</div>
+            <div>{% if org.website %}<a href="{{ org.website }}" target="_blank">{{ org.website }}</a>{% else %}—{% endif %}</div>
+          </div>
+          <div class="col-md-4"><div class="small text-muted mb-1">Plan</div><span class="badge text-bg-primary">{{ org.plan }}</span></div>
+          <div class="col-md-4"><div class="small text-muted mb-1">Max Users</div><div>{{ org.max_users }}</div></div>
+          <div class="col-md-4"><div class="small text-muted mb-1">Status</div>
+            {% if org.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-danger">Inactive</span>{% endif %}
+          </div>
+          {% if org.address %}<div class="col-12"><div class="small text-muted mb-1">Address</div><div>{{ org.address }}</div></div>{% endif %}
+        </div>
+      </div>
+    </div>
+    <!-- Users in this org -->
+    <div class="card">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <h6 class="mb-0 fw-semibold">Users ({{ org.users.count() }})</h6>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last Login</th></tr></thead>
+          <tbody>
+            {% for user in org.users %}
+            <tr>
+              <td class="fw-medium small">{{ user.full_name }}</td>
+              <td class="small text-muted">{{ user.email }}</td>
+              <td><span class="badge text-bg-secondary small">{{ user.role.value.replace('_',' ').title() }}</span></td>
+              <td>{% if user.is_active %}<span style="color:#16a34a;font-size:0.75rem;">Active</span>{% else %}<span style="color:#dc2626;font-size:0.75rem;">Inactive</span>{% endif %}</td>
+              <td class="text-muted small">{{ user.last_login.strftime('%b %d, %Y') if user.last_login else 'Never' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-3 small">No users yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between mb-2"><span class="small text-muted">Total Users</span><strong>{{ org.users.count() }}</strong></div>
+        <div class="d-flex justify-content-between mb-2"><span class="small text-muted">Total Leads</span><strong>{{ org.leads.count() }}</strong></div>
+        <div class="d-flex justify-content-between mb-2"><span class="small text-muted">Total Customers</span><strong>{{ org.customers.count() }}</strong></div>
+        <div class="d-flex justify-content-between mb-3"><span class="small text-muted">Total Deals</span><strong>{{ org.deals.count() }}</strong></div>
+        <hr>
+        <div class="small text-muted mb-1">Created</div>
+        <div class="small mb-3">{{ org.created_at.strftime('%B %d, %Y') if org.created_at else '—' }}</div>
+        <div class="d-grid gap-2">
+          <form method="POST" action="{{ url_for('organizations.toggle', org_id=org.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-{{ 'warning' if org.is_active else 'success' }} btn-sm w-100">
+              {{ 'Deactivate' if org.is_active else 'Activate' }} Org
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block extra_css %}
+<style>
+.export-card { border-radius: 12px; padding: 1.5rem; border: 1px solid #e2e8f0; background: white; transition: transform 0.15s, box-shadow 0.15s; }
+.export-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.07); }
+.export-icon { width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+</style>
+{% endblock %}
+{% block content %}
+<!-- KPI Summary -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="kpi-card">
+      <div class="kpi-icon mb-2" style="background:#eff6ff;color:#2563eb;"><i class="bi bi-person-plus"></i></div>
+      <div class="kpi-value">{{ kpis.total_leads }}</div>
+      <div class="kpi-label">Total Leads</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card">
+      <div class="kpi-icon mb-2" style="background:#f0fdf4;color:#16a34a;"><i class="bi bi-people"></i></div>
+      <div class="kpi-value">{{ kpis.total_customers }}</div>
+      <div class="kpi-label">Customers</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card">
+      <div class="kpi-icon mb-2" style="background:#ecfdf5;color:#059669;"><i class="bi bi-currency-dollar"></i></div>
+      <div class="kpi-value">${{ "{:,.0f}".format(kpis.total_revenue) }}</div>
+      <div class="kpi-label">Revenue Won</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card">
+      <div class="kpi-icon mb-2" style="background:#f5f3ff;color:#7c3aed;"><i class="bi bi-graph-up-arrow"></i></div>
+      <div class="kpi-value">{{ kpis.conversion_rate }}%</div>
+      <div class="kpi-label">Conversion Rate</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Lead Status -->
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><h6 class="mb-0 fw-semibold">Lead Status Breakdown</h6></div>
+      <div class="card-body d-flex align-items-center justify-content-center" style="min-height:240px;">
+        <canvas id="leadChart" style="max-height:220px;"></canvas>
+      </div>
+    </div>
+  </div>
+  <!-- Deal Stages -->
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><h6 class="mb-0 fw-semibold">Deal Pipeline by Stage</h6></div>
+      <div class="card-body d-flex align-items-center justify-content-center" style="min-height:240px;">
+        <canvas id="dealChart" style="max-height:220px;"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Export Section -->
+<div class="card">
+  <div class="card-header"><h6 class="mb-0 fw-semibold">Export Reports</h6></div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-4 col-lg-2">
+        <div class="export-card text-center">
+          <div class="export-icon mb-3 mx-auto" style="background:#eff6ff;color:#2563eb;"><i class="bi bi-filetype-csv"></i></div>
+          <div class="fw-semibold mb-1 small">Leads CSV</div>
+          <a href="{{ url_for('reports.leads_csv') }}" class="btn btn-outline-primary btn-sm w-100"><i class="bi bi-download me-1"></i>Download</a>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2">
+        <div class="export-card text-center">
+          <div class="export-icon mb-3 mx-auto" style="background:#f0fdf4;color:#16a34a;"><i class="bi bi-filetype-csv"></i></div>
+          <div class="fw-semibold mb-1 small">Customers CSV</div>
+          <a href="{{ url_for('reports.customers_csv') }}" class="btn btn-outline-success btn-sm w-100"><i class="bi bi-download me-1"></i>Download</a>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2">
+        <div class="export-card text-center">
+          <div class="export-icon mb-3 mx-auto" style="background:#fef3c7;color:#d97706;"><i class="bi bi-filetype-csv"></i></div>
+          <div class="fw-semibold mb-1 small">Deals CSV</div>
+          <a href="{{ url_for('reports.deals_csv') }}" class="btn btn-outline-warning btn-sm w-100"><i class="bi bi-download me-1"></i>Download</a>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2">
+        <div class="export-card text-center">
+          <div class="export-icon mb-3 mx-auto" style="background:#eff6ff;color:#2563eb;"><i class="bi bi-file-earmark-excel"></i></div>
+          <div class="fw-semibold mb-1 small">Leads Excel</div>
+          <a href="{{ url_for('reports.leads_excel') }}" class="btn btn-outline-primary btn-sm w-100"><i class="bi bi-download me-1"></i>Download</a>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2">
+        <div class="export-card text-center">
+          <div class="export-icon mb-3 mx-auto" style="background:#fef3c7;color:#d97706;"><i class="bi bi-file-earmark-excel"></i></div>
+          <div class="fw-semibold mb-1 small">Deals Excel</div>
+          <a href="{{ url_for('reports.deals_excel') }}" class="btn btn-outline-warning btn-sm w-100"><i class="bi bi-download me-1"></i>Download</a>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2">
+        <div class="export-card text-center">
+          <div class="export-icon mb-3 mx-auto" style="background:#fee2e2;color:#dc2626;"><i class="bi bi-file-earmark-pdf"></i></div>
+          <div class="fw-semibold mb-1 small">Summary PDF</div>
+          <a href="{{ url_for('reports.summary_pdf') }}" class="btn btn-outline-danger btn-sm w-100"><i class="bi bi-download me-1"></i>Download</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const leadData = {{ lead_status | tojson }};
+const dealData = {{ deal_stages | tojson }};
+
+if (Object.keys(leadData).length > 0) {
+  new Chart(document.getElementById('leadChart'), {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(leadData).map(s => s.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())),
+      datasets: [{ data: Object.values(leadData), backgroundColor: ['#2563eb','#7c3aed','#16a34a','#dc2626','#d97706'], borderWidth:0 }]
+    },
+    options: { plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, font:{size:11} } } }, cutout:'60%', responsive:true, maintainAspectRatio:true }
+  });
+}
+
+if (dealData.length > 0) {
+  new Chart(document.getElementById('dealChart'), {
+    type: 'bar',
+    data: {
+      labels: dealData.map(d => d.stage.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())),
+      datasets: [
+        { label:'Deal Count', data: dealData.map(d=>d.count), backgroundColor:'#2563eb', borderRadius:6, yAxisID:'y' },
+        { label:'Total Value ($)', data: dealData.map(d=>d.value), backgroundColor:'rgba(16,185,129,0.2)', borderColor:'#10b981', borderWidth:2, type:'line', yAxisID:'y1' }
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:true,
+      plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, font:{size:11} } } },
+      scales: {
+        y:{ beginAtZero:true, grid:{ color:'#f1f5f9' }, ticks:{ font:{size:11} } },
+        y1:{ beginAtZero:true, position:'right', grid:{ display:false }, ticks:{ font:{size:11} } }
+      }
+    }
+  });
+}
+</script>
+{% endblock %}

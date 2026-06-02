@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}{{ title or 'CRM' }}{% endblock %} — NexusCRM</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --sidebar-width: 260px;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --sidebar-bg: #0f172a;
+      --sidebar-text: #94a3b8;
+      --sidebar-hover: #1e293b;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #f1f5f9; color: #1e293b; min-height: 100vh; }
+    .sidebar {
+      position: fixed; top: 0; left: 0; height: 100vh; width: var(--sidebar-width);
+      background: var(--sidebar-bg); z-index: 1000; display: flex; flex-direction: column;
+      overflow-y: auto; transition: transform 0.3s ease;
+    }
+    .sidebar-brand {
+      padding: 1.25rem 1.5rem; border-bottom: 1px solid #1e293b;
+      display: flex; align-items: center; gap: 0.75rem; text-decoration: none;
+    }
+    .sidebar-brand .brand-icon {
+      width: 36px; height: 36px; background: var(--primary); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; color: white; font-size: 1.1rem; flex-shrink: 0;
+    }
+    .sidebar-brand .brand-text { color: white; font-weight: 700; font-size: 1.1rem; }
+    .sidebar-brand .brand-sub { color: #64748b; font-size: 0.7rem; }
+    .sidebar-nav { padding: 1rem 0; flex: 1; }
+    .nav-section-title {
+      padding: 0.5rem 1.5rem 0.25rem; font-size: 0.65rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.08em; color: #475569;
+    }
+    .nav-item-link {
+      display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem 1.5rem;
+      color: var(--sidebar-text); text-decoration: none; font-size: 0.875rem;
+      transition: all 0.15s; border-left: 3px solid transparent;
+    }
+    .nav-item-link:hover { background: var(--sidebar-hover); color: #e2e8f0; }
+    .nav-item-link.active { background: rgba(37,99,235,0.15); color: #60a5fa; border-left-color: var(--primary); }
+    .nav-item-link i { font-size: 1rem; width: 20px; text-align: center; }
+    .sidebar-footer { padding: 1rem 1.5rem; border-top: 1px solid #1e293b; }
+    .user-card { display: flex; align-items: center; gap: 0.75rem; }
+    .user-avatar {
+      width: 36px; height: 36px; border-radius: 50%; background: var(--primary);
+      display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 0.85rem; flex-shrink: 0;
+    }
+    .user-name { color: #e2e8f0; font-size: 0.85rem; font-weight: 500; }
+    .user-role { color: #64748b; font-size: 0.7rem; }
+    .main-content { margin-left: var(--sidebar-width); min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar {
+      background: white; padding: 0.875rem 1.5rem; border-bottom: 1px solid #e2e8f0;
+      display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100;
+    }
+    .topbar-title { font-size: 1.125rem; font-weight: 600; color: #0f172a; }
+    .topbar-actions { display: flex; align-items: center; gap: 0.75rem; }
+    .page-content { padding: 1.5rem; flex: 1; }
+    .card { border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+    .card-header { background: white; border-bottom: 1px solid #f1f5f9; padding: 1rem 1.25rem; border-radius: 12px 12px 0 0; }
+    .kpi-card { border-radius: 12px; padding: 1.25rem 1.5rem; background: white; border: 1px solid #e2e8f0; transition: transform 0.15s; }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.07); }
+    .kpi-icon { width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+    .kpi-value { font-size: 1.75rem; font-weight: 700; color: #0f172a; line-height: 1; }
+    .kpi-label { font-size: 0.8rem; color: #64748b; font-weight: 500; }
+    .badge-status { padding: 0.3em 0.75em; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+    .table th { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; background: #f8fafc; }
+    .table td { vertical-align: middle; font-size: 0.875rem; }
+    .table-hover tbody tr:hover { background: #f8fafc; }
+    .flash-container { position: fixed; top: 1rem; right: 1rem; z-index: 9999; width: 350px; }
+    .btn { border-radius: 8px; font-size: 0.875rem; font-weight: 500; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+    .form-control, .form-select { border-radius: 8px; border-color: #e2e8f0; font-size: 0.875rem; }
+    .form-control:focus, .form-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+    .form-label { font-weight: 500; font-size: 0.875rem; color: #374151; }
+    .pipeline-board { display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 1rem; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.show { transform: translateX(0); }
+      .main-content { margin-left: 0; }
+    }
+    .fade-in { animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if current_user.is_authenticated %}
+<nav class="sidebar" id="sidebar">
+  <a class="sidebar-brand" href="{{ url_for('dashboard.index') }}">
+    <img src="{{ url_for('static', filename='img/logo.svg') }}" width="36" height="36" alt="NexusCRM Logo" style="border-radius:8px;flex-shrink:0;"/>
+    <div>
+      <div class="brand-text">NexusCRM</div>
+      <div class="brand-sub">{% if current_user.organization %}{{ current_user.organization.name }}{% else %}Super Admin{% endif %}</div>
+    </div>
+  </a>
+  <div class="sidebar-nav">
+    <div class="nav-section-title">Main</div>
+    <a href="{{ url_for('dashboard.index') }}" class="nav-item-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
+      <i class="bi bi-grid-1x2"></i> Dashboard
+    </a>
+    {% if not current_user.is_super_admin %}
+    <div class="nav-section-title mt-2">CRM</div>
+    <a href="{{ url_for('leads.index') }}" class="nav-item-link {% if request.blueprint == 'leads' %}active{% endif %}">
+      <i class="bi bi-person-plus"></i> Leads
+    </a>
+    <a href="{{ url_for('customers.index') }}" class="nav-item-link {% if request.blueprint == 'customers' %}active{% endif %}">
+      <i class="bi bi-people"></i> Customers
+    </a>
+    <a href="{{ url_for('deals.index') }}" class="nav-item-link {% if request.blueprint == 'deals' %}active{% endif %}">
+      <i class="bi bi-briefcase"></i> Deals
+    </a>
+    <a href="{{ url_for('deals.pipeline') }}" class="nav-item-link {% if request.endpoint == 'deals.pipeline' %}active{% endif %}">
+      <i class="bi bi-kanban"></i> Pipeline
+    </a>
+    <div class="nav-section-title mt-2">Productivity</div>
+    <a href="{{ url_for('tasks.index') }}" class="nav-item-link {% if request.blueprint == 'tasks' %}active{% endif %}">
+      <i class="bi bi-check2-square"></i> Tasks
+    </a>
+    <div class="nav-section-title mt-2">Analytics</div>
+    <a href="{{ url_for('reports.index') }}" class="nav-item-link {% if request.blueprint == 'reports' %}active{% endif %}">
+      <i class="bi bi-bar-chart-line"></i> Reports
+    </a>
+    {% endif %}
+    {% if current_user.is_org_admin or current_user.is_super_admin %}
+    <div class="nav-section-title mt-2">Administration</div>
+    {% if current_user.is_super_admin %}
+    <a href="{{ url_for('organizations.index') }}" class="nav-item-link {% if request.blueprint == 'organizations' %}active{% endif %}">
+      <i class="bi bi-building"></i> Organizations
+    </a>
+    {% endif %}
+    {% if not current_user.is_super_admin %}
+    <a href="{{ url_for('users.index') }}" class="nav-item-link {% if request.blueprint == 'users' %}active{% endif %}">
+      <i class="bi bi-person-gear"></i> Users
+    </a>
+    {% endif %}
+    {% endif %}
+    <div class="nav-section-title mt-2">Account</div>
+    <a href="{{ url_for('settings.index') }}" class="nav-item-link {% if request.blueprint == 'settings' %}active{% endif %}">
+      <i class="bi bi-gear"></i> Settings
+    </a>
+    <a href="{{ url_for('auth.logout') }}" class="nav-item-link text-danger">
+      <i class="bi bi-box-arrow-left"></i> Logout
+    </a>
+    <div class="nav-section-title mt-2">Help</div>
+    <a href="/deploy-guide" target="_blank" class="nav-item-link" style="color:#94a3b8;">
+      <i class="bi bi-cloud-upload"></i> Deploy Guide
+    </a>
+  </div>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar">{{ current_user.first_name[0] }}{{ current_user.last_name[0] }}</div>
+      <div>
+        <div class="user-name">{{ current_user.full_name }}</div>
+        <div class="user-role">{{ current_user.role.value.replace('_',' ').title() }}</div>
+      </div>
+    </div>
+  </div>
+</nav>
+<div class="main-content">
+  <div class="topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="btn btn-sm btn-outline-secondary d-md-none" onclick="document.getElementById('sidebar').classList.toggle('show')">
+        <i class="bi bi-list fs-5"></i>
+      </button>
+      <span class="topbar-title">{{ title or 'Dashboard' }}</span>
+    </div>
+    <div class="topbar-actions">
+      {% if not current_user.is_super_admin %}
+      <a href="{{ url_for('leads.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New Lead</a>
+      {% endif %}
+      <div class="dropdown">
+        <button class="btn btn-sm btn-light" data-bs-toggle="dropdown">
+          <div class="user-avatar d-inline-flex" style="width:28px;height:28px;font-size:0.75rem;">{{ current_user.first_name[0] }}{{ current_user.last_name[0] }}</div>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="{{ url_for('settings.profile') }}"><i class="bi bi-person me-2"></i>Profile</a></li>
+          <li><a class="dropdown-item" href="{{ url_for('settings.password') }}"><i class="bi bi-lock me-2"></i>Password</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-left me-2"></i>Logout</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="flash-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      {% endfor %}
+    {% endwith %}
+  </div>
+  <div class="page-content fade-in">
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+{% else %}
+
+<div class="flash-container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+  {% endwith %}
+</div>
+{% block auth_content %}{% endblock %}
+
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  setTimeout(() => {
+    document.querySelectorAll('.flash-container .alert').forEach(el => {
+      bootstrap.Alert.getOrCreateInstance(el).close();
+    });
+  }, 5000);
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

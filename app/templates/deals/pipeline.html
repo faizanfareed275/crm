@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block extra_css %}
+<style>
+.pipeline-board { display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 1rem; }
+.pipeline-col { min-width: 260px; flex-shrink: 0; }
+.pipeline-col-header { padding: 0.75rem 1rem; border-radius: 10px 10px 0 0; font-weight: 600; font-size: 0.85rem; }
+.pipeline-col-body { background: #f8fafc; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 10px 10px; padding: 0.75rem; min-height: 400px; }
+.deal-card { background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; transition: transform 0.15s, box-shadow 0.15s; }
+.deal-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h5 class="fw-bold mb-1">Deal Pipeline</h5>
+    <p class="text-muted small mb-0">Drag-free visual pipeline view</p>
+  </div>
+  <a href="{{ url_for('deals.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New Deal</a>
+</div>
+
+{% set stage_colors = {'prospecting':'#2563eb','qualification':'#7c3aed','proposal':'#d97706','negotiation':'#ea580c'} %}
+{% set stage_bg = {'prospecting':'#eff6ff','qualification':'#f5f3ff','proposal':'#fffbeb','negotiation':'#fff7ed'} %}
+
+<div class="pipeline-board">
+  {% for stage in stages %}
+  {% set stage_deals = by_stage.get(stage.value, []) %}
+  {% set total_val = namespace(v=0) %}
+  {% for d in stage_deals %}{% set total_val.v = total_val.v + (d.value|float if d.value else 0) %}{% endfor %}
+  <div class="pipeline-col">
+    <div class="pipeline-col-header" style="background:{{ stage_bg.get(stage.value,'#f1f5f9') }};color:{{ stage_colors.get(stage.value,'#374151') }};">
+      <div class="d-flex justify-content-between align-items-center">
+        <span>{{ stage.value.replace('_',' ').title() }}</span>
+        <span class="badge rounded-pill" style="background:{{ stage_colors.get(stage.value,'#64748b') }};color:white;">{{ stage_deals|length }}</span>
+      </div>
+      <div style="font-size:0.75rem;font-weight:400;margin-top:2px;">${{ "{:,.0f}".format(total_val.v) }}</div>
+    </div>
+    <div class="pipeline-col-body">
+      {% for deal in stage_deals %}
+      <div class="deal-card">
+        <a href="{{ url_for('deals.detail', deal_id=deal.id) }}" class="text-decoration-none text-dark fw-semibold small d-block mb-1">{{ deal.title }}</a>
+        <div class="text-muted" style="font-size:0.75rem;">{{ deal.customer.full_name if deal.customer else '' }}</div>
+        <div class="d-flex align-items-center justify-content-between mt-2">
+          <span class="fw-bold small text-success">${{ "{:,.0f}".format(deal.value) if deal.value else '—' }}</span>
+          <span class="small text-muted">{{ deal.probability }}%</span>
+        </div>
+        {% if deal.expected_close_date %}
+        <div class="mt-1" style="font-size:0.72rem;color:#64748b;"><i class="bi bi-calendar me-1"></i>{{ deal.expected_close_date.strftime('%b %d') }}</div>
+        {% endif %}
+        {% if deal.assigned_to %}
+        <div class="mt-1 d-flex align-items-center gap-1" style="font-size:0.72rem;color:#64748b;">
+          <div style="width:16px;height:16px;background:#2563eb;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:white;font-size:0.55rem;">{{ deal.assigned_to.first_name[0] }}</div>
+          {{ deal.assigned_to.full_name }}
+        </div>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="text-center text-muted py-4 small">No deals</div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Stage Summary -->
+<div class="row g-3 mt-2">
+  {% for s in stage_summary %}
+  <div class="col-6 col-md-3">
+    <div class="card">
+      <div class="card-body py-2 px-3">
+        <div class="small text-muted">{{ s.stage.replace('_',' ').title() }}</div>
+        <div class="fw-bold">${{ "{:,.0f}".format(s.value) }}</div>
+        <div class="text-muted small">{{ s.count }} deal{{ 's' if s.count != 1 else '' }}</div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

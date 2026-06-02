@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card mb-3">
+  <div class="card-body py-3">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <input type="text" name="q" value="{{ search }}" class="form-control" placeholder="Search leads...">
+      </div>
+      <div class="col-md-2">
+        <select name="status" class="form-select">
+          <option value="">All Statuses</option>
+          {% for val, label in statuses %}
+          <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select name="assigned_to" class="form-select">
+          <option value="">All Agents</option>
+          {% for agent in agents %}
+          <option value="{{ agent.id }}" {% if assigned_filter == agent.id %}selected{% endif %}>{{ agent.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-search me-1"></i>Filter</button>
+        <a href="{{ url_for('leads.index') }}" class="btn btn-light">Reset</a>
+        <a href="{{ url_for('leads.create') }}" class="btn btn-success"><i class="bi bi-plus-lg"></i></a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex align-items-center justify-content-between">
+    <h6 class="mb-0 fw-semibold">Leads <span class="badge text-bg-secondary ms-1">{{ pagination.total }}</span></h6>
+    <a href="{{ url_for('reports.leads_csv') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download me-1"></i>CSV</a>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr>
+          <th>Name</th><th>Company</th><th>Email</th><th>Source</th>
+          <th>Status</th><th>Assigned To</th><th>Value</th><th>Created</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+          {% set status_colors = {'new':'primary','contacted':'info','qualified':'success','unqualified':'secondary','converted':'dark'} %}
+          {% for lead in pagination.items %}
+          <tr>
+            <td><a href="{{ url_for('leads.detail', lead_id=lead.id) }}" class="fw-medium text-decoration-none">{{ lead.full_name }}</a></td>
+            <td class="text-muted">{{ lead.company or '—' }}</td>
+            <td class="text-muted small">{{ lead.email or '—' }}</td>
+            <td><span class="badge text-bg-light">{{ lead.source.value.replace('_',' ').title() if lead.source else '—' }}</span></td>
+            <td><span class="badge-status text-bg-{{ status_colors.get(lead.status.value,'secondary') }}" style="background:{% if lead.status.value=='new' %}#dbeafe;color:#1d4ed8{% elif lead.status.value=='contacted' %}#e0f2fe;color:#0369a1{% elif lead.status.value=='qualified' %}#dcfce7;color:#166534{% elif lead.status.value=='converted' %}#f3f4f6;color:#374151{% else %}#fef3c7;color:#92400e{% endif %};">{{ lead.status.value.replace('_',' ').title() }}</span></td>
+            <td class="small">{{ lead.assigned_to.full_name if lead.assigned_to else '—' }}</td>
+            <td class="small">${{ "{:,.0f}".format(lead.estimated_value) if lead.estimated_value else '—' }}</td>
+            <td class="text-muted small">{{ lead.created_at.strftime('%b %d') if lead.created_at else '' }}</td>
+            <td>
+              <a href="{{ url_for('leads.edit', lead_id=lead.id) }}" class="btn btn-xs btn-light btn-sm me-1" title="Edit"><i class="bi bi-pencil"></i></a>
+              {% if lead.status.value != 'converted' %}
+              <form method="POST" action="{{ url_for('leads.convert', lead_id=lead.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-success me-1" title="Convert to Customer"><i class="bi bi-arrow-right-circle"></i></button>
+              </form>
+              {% endif %}
+              <form method="POST" action="{{ url_for('leads.delete', lead_id=lead.id) }}" class="d-inline" onsubmit="return confirm('Delete this lead?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="9" class="text-center text-muted py-5">
+            <i class="bi bi-inbox fs-3 d-block mb-2"></i>No leads found.
+            <a href="{{ url_for('leads.create') }}" class="btn btn-primary btn-sm mt-2">Add First Lead</a>
+          </td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% if pagination.pages > 1 %}
+  <div class="card-footer">
+    <nav aria-label="Leads pagination">
+      <ul class="pagination pagination-sm mb-0 justify-content-center">
+        <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for('leads.index', page=pagination.prev_num, q=search, status=status_filter, assigned_to=assigned_filter) }}">Previous</a>
+        </li>
+        {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+          {% if p %}<li class="page-item {% if p == pagination.page %}active{% endif %}"><a class="page-link" href="{{ url_for('leads.index', page=p, q=search, status=status_filter, assigned_to=assigned_filter) }}">{{ p }}</a></li>
+          {% else %}<li class="page-item disabled"><span class="page-link">…</span></li>{% endif %}
+        {% endfor %}
+        <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for('leads.index', page=pagination.next_num, q=search, status=status_filter, assigned_to=assigned_filter) }}">Next</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

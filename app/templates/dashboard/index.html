@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block extra_css %}
+<style>
+.activity-item { padding: 0.75rem 0; border-bottom: 1px solid #f1f5f9; }
+.activity-item:last-child { border-bottom: none; }
+.activity-dot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; flex-shrink: 0; }
+</style>
+{% endblock %}
+{% block content %}
+<!-- KPI Row -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-2">
+    <div class="kpi-card">
+      <div class="d-flex align-items-start justify-content-between mb-2">
+        <div class="kpi-icon" style="background:#eff6ff;color:#2563eb;"><i class="bi bi-person-plus"></i></div>
+        <span class="badge text-bg-light small">Total</span>
+      </div>
+      <div class="kpi-value">{{ kpis.total_leads }}</div>
+      <div class="kpi-label mt-1">Leads</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="kpi-card">
+      <div class="d-flex align-items-start justify-content-between mb-2">
+        <div class="kpi-icon" style="background:#f0fdf4;color:#16a34a;"><i class="bi bi-people"></i></div>
+        <span class="badge text-bg-light small">CRM</span>
+      </div>
+      <div class="kpi-value">{{ kpis.total_customers }}</div>
+      <div class="kpi-label mt-1">Customers</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="kpi-card">
+      <div class="d-flex align-items-start justify-content-between mb-2">
+        <div class="kpi-icon" style="background:#fef3c7;color:#d97706;"><i class="bi bi-briefcase"></i></div>
+        <span class="badge text-bg-light small">Open</span>
+      </div>
+      <div class="kpi-value">{{ kpis.open_deals }}</div>
+      <div class="kpi-label mt-1">Active Deals</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="kpi-card">
+      <div class="d-flex align-items-start justify-content-between mb-2">
+        <div class="kpi-icon" style="background:#ecfdf5;color:#059669;"><i class="bi bi-currency-dollar"></i></div>
+        <span class="badge text-bg-success small">Won</span>
+      </div>
+      <div class="kpi-value">${{ "{:,.0f}".format(kpis.total_revenue) }}</div>
+      <div class="kpi-label mt-1">Revenue</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="kpi-card">
+      <div class="d-flex align-items-start justify-content-between mb-2">
+        <div class="kpi-icon" style="background:#f5f3ff;color:#7c3aed;"><i class="bi bi-graph-up-arrow"></i></div>
+        <span class="badge text-bg-light small">Rate</span>
+      </div>
+      <div class="kpi-value">{{ kpis.conversion_rate }}%</div>
+      <div class="kpi-label mt-1">Conversion</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="kpi-card">
+      <div class="d-flex align-items-start justify-content-between mb-2">
+        <div class="kpi-icon" style="background:#fff7ed;color:#ea580c;"><i class="bi bi-check2-square"></i></div>
+        <span class="badge text-bg-warning small">Pending</span>
+      </div>
+      <div class="kpi-value">{{ kpis.pending_tasks }}</div>
+      <div class="kpi-label mt-1">Tasks Due</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Lead Status Chart -->
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <h6 class="mb-0 fw-semibold">Leads by Status</h6>
+        <a href="{{ url_for('leads.index') }}" class="btn btn-sm btn-light">View All</a>
+      </div>
+      <div class="card-body d-flex align-items-center justify-content-center" style="min-height:220px;">
+        <canvas id="leadStatusChart" style="max-height:200px;"></canvas>
+      </div>
+    </div>
+  </div>
+  <!-- Deal Pipeline Summary -->
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <h6 class="mb-0 fw-semibold">Deal Pipeline</h6>
+        <a href="{{ url_for('deals.pipeline') }}" class="btn btn-sm btn-light">View Pipeline</a>
+      </div>
+      <div class="card-body">
+        {% for stage in deal_stage_summary %}
+        <div class="mb-3">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="small fw-medium">{{ stage.stage.replace('_',' ').title() }}</span>
+            <span class="small text-muted">{{ stage.count }} deals · ${{ "{:,.0f}".format(stage.value) }}</span>
+          </div>
+          {% set colors = {'prospecting':'#2563eb','qualification':'#7c3aed','proposal':'#d97706','negotiation':'#ea580c','closed_won':'#16a34a','closed_lost':'#dc2626'} %}
+          <div class="progress" style="height:6px;">
+            <div class="progress-bar" style="width:{{ [stage.count * 20, 100]|min }}%;background:{{ colors.get(stage.stage,'#64748b') }};"></div>
+          </div>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-4">No deals yet</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <!-- Task Summary -->
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <h6 class="mb-0 fw-semibold">Task Summary</h6>
+        <a href="{{ url_for('tasks.index') }}" class="btn btn-sm btn-light">View Tasks</a>
+      </div>
+      <div class="card-body">
+        {% set task_colors = {'pending':'warning','in_progress':'primary','completed':'success','cancelled':'secondary'} %}
+        {% set task_icons = {'pending':'clock','in_progress':'arrow-repeat','completed':'check-circle','cancelled':'x-circle'} %}
+        {% for status, count in task_summary.items() %}
+        <div class="d-flex align-items-center justify-content-between p-2 rounded mb-2" style="background:#f8fafc;">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-{{ task_icons.get(status,'circle') }} text-{{ task_colors.get(status,'secondary') }}"></i>
+            <span class="small fw-medium">{{ status.replace('_',' ').title() }}</span>
+          </div>
+          <span class="badge text-bg-{{ task_colors.get(status,'secondary') }} rounded-pill">{{ count }}</span>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-4">No tasks yet</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row mt-4">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <h6 class="mb-0 fw-semibold">Recent Activity</h6>
+      </div>
+      <div class="card-body px-4">
+        {% for activity in recent_activity %}
+        <div class="activity-item d-flex align-items-start gap-3">
+          <div class="activity-dot mt-1" style="background:#eff6ff;color:#2563eb;">
+            <i class="bi bi-activity"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="small fw-medium">{{ activity.description or activity.action }}</div>
+            <div class="text-muted" style="font-size:0.75rem;">
+              {% if activity.performed_by %}{{ activity.performed_by.full_name }}{% else %}System{% endif %}
+              · {{ activity.created_at.strftime('%b %d, %Y %H:%M') if activity.created_at else '' }}
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-4">No recent activity</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const statusData = {{ lead_status_chart | tojson }};
+const ctx = document.getElementById('leadStatusChart');
+if (ctx && Object.keys(statusData).length > 0) {
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(statusData).map(s => s.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())),
+      datasets: [{
+        data: Object.values(statusData),
+        backgroundColor: ['#2563eb','#7c3aed','#16a34a','#dc2626','#d97706'],
+        borderWidth: 0, hoverOffset: 4,
+      }]
+    },
+    options: {
+      plugins: { legend: { position:'bottom', labels:{ boxWidth:10, font:{size:11} } } },
+      cutout: '65%',
+      responsive: true, maintainAspectRatio: true,
+    }
+  });
+}
+</script>
+{% endblock %}

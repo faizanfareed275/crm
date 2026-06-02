@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card mb-4">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-3">
+          <div class="user-avatar" style="width:44px;height:44px;font-size:1rem;background:#16a34a;">
+            {{ customer.first_name[0] }}{{ customer.last_name[0] }}
+          </div>
+          <div>
+            <h5 class="mb-0 fw-bold">{{ customer.full_name }}</h5>
+            <div class="text-muted small">{{ customer.job_title or '' }}{% if customer.company %} at {{ customer.company }}{% endif %}</div>
+          </div>
+        </div>
+        <a href="{{ url_for('customers.edit', customer_id=customer.id) }}" class="btn btn-primary btn-sm"><i class="bi bi-pencil me-1"></i>Edit</a>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6"><div class="small text-muted mb-1">Email</div><div>{{ customer.email or '—' }}</div></div>
+          <div class="col-md-6"><div class="small text-muted mb-1">Phone</div><div>{{ customer.phone or '—' }}</div></div>
+          <div class="col-md-6"><div class="small text-muted mb-1">Website</div><div>{{ customer.website or '—' }}</div></div>
+          <div class="col-md-6"><div class="small text-muted mb-1">Assigned To</div><div>{{ customer.assigned_to.full_name if customer.assigned_to else '—' }}</div></div>
+          <div class="col-md-6"><div class="small text-muted mb-1">Total Revenue</div><div class="fw-semibold text-success">${{ "{:,.2f}".format(customer.total_revenue) if customer.total_revenue else '0.00' }}</div></div>
+          {% if customer.tags %}<div class="col-12"><div class="small text-muted mb-1">Tags</div><div>{{ customer.tags }}</div></div>{% endif %}
+          {% if customer.address %}<div class="col-12"><div class="small text-muted mb-1">Address</div><div>{{ customer.address }}</div></div>{% endif %}
+        </div>
+      </div>
+    </div>
+    <!-- Deals -->
+    {% if customer.deals.count() > 0 %}
+    <div class="card mb-4">
+      <div class="card-header"><h6 class="mb-0 fw-semibold">Deals ({{ customer.deals.count() }})</h6></div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Title</th><th>Stage</th><th>Value</th><th>Close Date</th></tr></thead>
+          <tbody>
+            {% for deal in customer.deals %}
+            <tr>
+              <td><a href="{{ url_for('deals.detail', deal_id=deal.id) }}" class="text-decoration-none">{{ deal.title }}</a></td>
+              <td><span class="badge text-bg-secondary">{{ deal.stage.value.replace('_',' ').title() }}</span></td>
+              <td>${{ "{:,.0f}".format(deal.value) if deal.value else '—' }}</td>
+              <td>{{ deal.expected_close_date.strftime('%b %d, %Y') if deal.expected_close_date else '—' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+    <!-- Notes -->
+    <div class="card">
+      <div class="card-header"><h6 class="mb-0 fw-semibold">Notes ({{ notes|length }})</h6></div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('customers.add_note', customer_id=customer.id) }}" class="mb-4">
+          {{ note_form.hidden_tag() }}
+          {{ note_form.content(class="form-control mb-2", rows=3, placeholder="Add a note...") }}
+          <button type="submit" class="btn btn-primary btn-sm">Add Note</button>
+        </form>
+        {% for note in notes %}
+        <div class="p-3 rounded mb-2" style="background:#f8fafc;border-left:3px solid #16a34a;">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="fw-medium small">{{ note.created_by.full_name if note.created_by else 'Unknown' }}</span>
+            <span class="text-muted small">{{ note.created_at.strftime('%b %d, %Y') if note.created_at else '' }}</span>
+          </div>
+          <div class="small">{{ note.content }}</div>
+        </div>
+        {% else %}<div class="text-muted small text-center py-3">No notes yet.</div>{% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="small text-muted mb-1">Created</div>
+        <div class="small mb-3">{{ customer.created_at.strftime('%B %d, %Y') if customer.created_at else '—' }}</div>
+        <div class="small text-muted mb-1">Status</div>
+        <div class="mb-3">{% if customer.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-danger">Inactive</span>{% endif %}</div>
+        <hr>
+        <div class="d-grid gap-2">
+          <a href="{{ url_for('deals.create') }}" class="btn btn-success btn-sm"><i class="bi bi-plus me-1"></i>New Deal</a>
+          <a href="{{ url_for('tasks.create') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-check2-square me-1"></i>Add Task</a>
+          <form method="POST" action="{{ url_for('customers.delete', customer_id=customer.id) }}" onsubmit="return confirm('Delete customer?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-outline-danger btn-sm w-100"><i class="bi bi-trash me-1"></i>Delete</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

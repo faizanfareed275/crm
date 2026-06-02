@@ -1,0 +1,5 @@
+[[services]]
+  localPort = 5000
+  name = "NexusCRM"
+  paths = ["/"]
+  

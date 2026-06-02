@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card mb-3">
+  <div class="card-body py-3">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-6"><input type="text" name="q" value="{{ search }}" class="form-control" placeholder="Search organizations..."></div>
+      <div class="col-md-6 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-search me-1"></i>Search</button>
+        <a href="{{ url_for('organizations.index') }}" class="btn btn-light">Reset</a>
+        <a href="{{ url_for('organizations.create') }}" class="btn btn-success"><i class="bi bi-plus-lg me-1"></i>New</a>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header d-flex align-items-center justify-content-between">
+    <h6 class="mb-0 fw-semibold">Organizations <span class="badge text-bg-secondary ms-1">{{ pagination.total }}</span></h6>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Name</th><th>Industry</th><th>Plan</th><th>Max Users</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for org in pagination.items %}
+          <tr>
+            <td><a href="{{ url_for('organizations.detail', org_id=org.id) }}" class="fw-medium text-decoration-none">{{ org.name }}</a>
+              {% if org.email %}<div class="text-muted small">{{ org.email }}</div>{% endif %}</td>
+            <td class="text-muted small">{{ org.industry or '—' }}</td>
+            <td><span class="badge text-bg-secondary">{{ org.plan }}</span></td>
+            <td class="text-muted small">{{ org.max_users }}</td>
+            <td>{% if org.is_active %}<span class="badge-status" style="background:#dcfce7;color:#166534;">Active</span>
+              {% else %}<span class="badge-status" style="background:#fee2e2;color:#991b1b;">Inactive</span>{% endif %}</td>
+            <td class="text-muted small">{{ org.created_at.strftime('%b %d, %Y') if org.created_at else '' }}</td>
+            <td>
+              <a href="{{ url_for('organizations.edit', org_id=org.id) }}" class="btn btn-sm btn-light me-1"><i class="bi bi-pencil"></i></a>
+              <form method="POST" action="{{ url_for('organizations.toggle', org_id=org.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-{{ 'warning' if org.is_active else 'success' }}" title="{{ 'Deactivate' if org.is_active else 'Activate' }}">
+                  <i class="bi bi-{{ 'pause' if org.is_active else 'play' }}"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No organizations found. <a href="{{ url_for('organizations.create') }}">Create one</a></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% if pagination.pages > 1 %}
+  <div class="card-footer"><nav><ul class="pagination pagination-sm mb-0 justify-content-center">
+    <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}"><a class="page-link" href="{{ url_for('organizations.index', page=pagination.prev_num, q=search) }}">Prev</a></li>
+    {% for p in pagination.iter_pages(left_edge=1,right_edge=1,left_current=2,right_current=2) %}
+      {% if p %}<li class="page-item {% if p==pagination.page %}active{% endif %}"><a class="page-link" href="{{ url_for('organizations.index', page=p, q=search) }}">{{ p }}</a></li>
+      {% else %}<li class="page-item disabled"><span class="page-link">…</span></li>{% endif %}
+    {% endfor %}
+    <li class="page-item {% if not pagination.has_next %}disabled{% endif %}"><a class="page-link" href="{{ url_for('organizations.index', page=pagination.next_num, q=search) }}">Next</a></li>
+  </ul></nav></div>
+  {% endif %}
+</div>
+{% endblock %}

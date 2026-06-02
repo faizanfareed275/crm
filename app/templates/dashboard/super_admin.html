@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="kpi-card">
+      <div class="kpi-icon mb-2" style="background:#eff6ff;color:#2563eb;"><i class="bi bi-building"></i></div>
+      <div class="kpi-value">{{ orgs|length }}</div>
+      <div class="kpi-label">Total Organizations</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-card">
+      <div class="kpi-icon mb-2" style="background:#f0fdf4;color:#16a34a;"><i class="bi bi-building-check"></i></div>
+      <div class="kpi-value">{{ orgs|selectattr('is_active')|list|length }}</div>
+      <div class="kpi-label">Active Organizations</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-card">
+      <div class="kpi-icon mb-2" style="background:#fff7ed;color:#ea580c;"><i class="bi bi-building-x"></i></div>
+      <div class="kpi-value">{{ orgs|rejectattr('is_active')|list|length }}</div>
+      <div class="kpi-label">Inactive Organizations</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex align-items-center justify-content-between">
+    <h6 class="mb-0 fw-semibold">All Organizations</h6>
+    <a href="{{ url_for('organizations.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New Organization</a>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead><tr>
+        <th>Name</th><th>Plan</th><th>Status</th><th>Max Users</th><th>Created</th><th>Actions</th>
+      </tr></thead>
+      <tbody>
+        {% for org in orgs %}
+        <tr>
+          <td><a href="{{ url_for('organizations.detail', org_id=org.id) }}" class="fw-medium text-decoration-none">{{ org.name }}</a></td>
+          <td><span class="badge text-bg-secondary">{{ org.plan }}</span></td>
+          <td>
+            {% if org.is_active %}<span class="badge-status" style="background:#dcfce7;color:#166534;">Active</span>
+            {% else %}<span class="badge-status" style="background:#fee2e2;color:#991b1b;">Inactive</span>{% endif %}
+          </td>
+          <td>{{ org.max_users }}</td>
+          <td class="text-muted small">{{ org.created_at.strftime('%b %d, %Y') if org.created_at else '' }}</td>
+          <td>
+            <a href="{{ url_for('organizations.edit', org_id=org.id) }}" class="btn btn-sm btn-light me-1"><i class="bi bi-pencil"></i></a>
+            <form method="POST" action="{{ url_for('organizations.toggle', org_id=org.id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-{{ 'warning' if org.is_active else 'success' }}">
+                <i class="bi bi-{{ 'pause' if org.is_active else 'play' }}"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No organizations yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
